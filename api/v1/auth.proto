@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "github.com/CrazyCodeOrg/ms-account/gen/auth;authv1";
+
+enum Role {
+    ROLE_UNSPECIFIED = 0;
+    ROLE_USER = 1;
+    ROLE_ADMIN  = 2;
+}
+
+message RegisterRequest {
+    string username = 1;
+    string email = 2;
+    string password = 3;
+}
+
+message RegisterResponse {
+    string access_token = 1;
+    string refresh_token = 2;
+    string user_id = 3;
+}
+
+message LoginRequest {
+    oneof login_credentials{
+        string email = 1;
+        string username = 2;
+    }
+    string password = 5;
+}
+
+message LoginResponse {
+    string access_token = 1;
+    string refresh_token = 2;
+    string user_id = 3;
+}
+
+
+message RefreshRequest {
+    string access_token = 1;
+    string refresh_token = 2;
+}
+
+message RefreshResponse {
+    string access_token = 1;
+    string refresh_token = 2;
+}
+
+message LogoutRequest {
+    string refresh_token = 1;
+}
+
+message LogoutResponse {
+}
+
+message ValidateTokenRequest {
+    string access_token = 1;
+}
+
+message ValidateTokenResponse {
+    string user_id = 1;
+    Role role = 2;
+}
+
+service Auth {
+    rpc Register (RegisterRequest) returns (RegisterResponse);
+    rpc Login (LoginRequest) returns (LoginResponse);
+    rpc Logout (LogoutRequest) returns (LogoutResponse);
+    rpc ValidateToken (ValidateTokenRequest) returns (ValidateTokenResponse);
+}
