@@ -2,9 +2,10 @@ package storage
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/stdlib"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 )
@@ -19,7 +20,7 @@ type PostgresConfig struct {
 	SSLMode       string `env:"POSTGRES_SSLMODE"`
 }
 
-func NewPostgresDb(ctx context.Context, config PostgresConfig) (*sql.DB, error) {
+func NewPostgresDb(ctx context.Context, config PostgresConfig) (*pgxpool.Pool, error) {
 	dsnString := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s?sslmode=%s",
 		config.Username,
@@ -30,19 +31,31 @@ func NewPostgresDb(ctx context.Context, config PostgresConfig) (*sql.DB, error) 
 		config.SSLMode,
 	)
 
-	db, _ := sql.Open("pgx", dsnString)
-
-	if err := db.PingContext(ctx); err != nil {
+	poolConfig, err := pgxpool.ParseConfig(dsnString)
+	if err != nil {
 		return nil, err
 	}
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolConfig)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := pool.Ping(ctx); err != nil {
+		return nil, err
+	}
+
+	db := stdlib.OpenDBFromPool(pool)
+	defer db.Close()
 
 	if err := goose.SetDialect("postgres"); err != nil {
 		return nil, err
 	}
 
 	if err := goose.Up(db, config.MigrationsDir); err != nil {
+		db.Close()
 		return nil, err
 	}
 
-	return db, nil
+	return pool, nil
 }
