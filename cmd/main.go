@@ -1,10 +1,11 @@
 package main
 
 import (
-	"account/internal/config"
-	"account/internal/storage"
 	"context"
 	"log"
+
+	"github.com/CrazyCodeOrg/ms-account/internal/config"
+	"github.com/CrazyCodeOrg/ms-account/internal/storage"
 )
 
 func main() {

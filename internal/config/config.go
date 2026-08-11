@@ -1,14 +1,31 @@
 package config
 
 import (
-	"account/internal/storage"
+	"time"
 
 	"github.com/caarlos0/env/v11"
 	"github.com/joho/godotenv"
 )
 
+type PostgresConfig struct {
+	Database      string `env:"POSTGRES_DATABASE"`
+	Password      string `env:"POSTGRES_PASSWORD"`
+	Host          string `env:"POSTGRES_HOST"`
+	Port          string `env:"POSTGRES_PORT"`
+	Username      string `env:"POSTGRES_USER"`
+	MigrationsDir string `env:"POSTGRES_MIGRATIONS_DIR"`
+	SSLMode       string `env:"POSTGRES_SSLMODE"`
+}
+
+type JWTConfig struct {
+	Key             string        `env:"AUTH_KEY"`
+	AccessTokenTTL  time.Duration `env:"AUTH_ACCESS_TOKEN_TTL"`
+	RefreshTokenTTL time.Duration `env:"AUTH_REFRESH_TOKEN_TTL"`
+}
+
 type Config struct {
-	PostgresConfig storage.PostgresConfig
+	PostgresConfig PostgresConfig
+	JWTConfig      JWTConfig
 }
 
 func NewConfig() (*Config, error) {

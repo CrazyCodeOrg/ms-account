@@ -4,23 +4,15 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/CrazyCodeOrg/ms-account/internal/config"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 )
 
-type PostgresConfig struct {
-	Database      string `env:"POSTGRES_DATABASE"`
-	Password      string `env:"POSTGRES_PASSWORD"`
-	Host          string `env:"POSTGRES_HOST"`
-	Port          string `env:"POSTGRES_PORT"`
-	Username      string `env:"POSTGRES_USER"`
-	MigrationsDir string `env:"POSTGRES_MIGRATIONS_DIR"`
-	SSLMode       string `env:"POSTGRES_SSLMODE"`
-}
-
-func NewPostgresDb(ctx context.Context, config PostgresConfig) (*pgxpool.Pool, error) {
+func NewPostgresDb(ctx context.Context, config config.PostgresConfig) (*pgxpool.Pool, error) {
 	dsnString := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s?sslmode=%s",
 		config.Username,

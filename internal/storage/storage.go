@@ -1,7 +1,9 @@
 package storage
 
 import (
-	"account/internal/storage/db"
+	"context"
+
+	"github.com/CrazyCodeOrg/ms-account/internal/storage/db"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -22,5 +24,24 @@ func (s *Storage) Close() error {
 	if s.pool != nil {
 		s.pool.Close()
 	}
+	return nil
+}
+
+func (s *Storage) WithinTransaction(ctx context.Context, fn func(q *db.Queries) error) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+
+	qtx := s.Queries.WithTx(tx)
+	if err = fn(qtx); err != nil {
+		tx.Rollback(ctx)
+		return err
+	}
+
+	if err = tx.Commit(ctx); err != nil {
+		return err
+	}
+
 	return nil
 }
